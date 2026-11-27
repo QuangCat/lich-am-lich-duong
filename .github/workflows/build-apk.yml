@@ -37,6 +37,10 @@ jobs:
       - name: Sync web assets to Android
         run: npx cap sync android
 
+      - name: Generate Android app icons
+        if: hashFiles('icon.png') != ''
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#7A0C11' --iconBackgroundColorDark '#7A0C11' --assetPath .
+
       - name: Build Debug APK
         run: |
           cd android

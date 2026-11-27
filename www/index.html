@@ -1,1 +1,748 @@
-nam
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Lịch Âm Lịch Dương</title>
+    <style>
+        :root {
+            --primary-red: #B81D24;
+            --dark-red: #7A0C11;
+            --gold: #F0B92B;
+            --gold-light: #FFF4D0;
+            --text-dark: #2B2B2B;
+            --bg-paper: #FFFDF4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--dark-red);
+            color: #FFF;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* ================= 1. SPLASH & VÙNG CHỜ ADMOB MỞ APP ================= */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(145deg, #A81419, #5C0508);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: calc(48px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom));
+            text-align: center;
+            transition: opacity 0.35s ease;
+        }
+
+        .splash-title {
+            color: var(--gold);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .splash-subtitle {
+            color: var(--gold-light);
+            font-size: 13px;
+            margin-top: 6px;
+            letter-spacing: 1.5px;
+        }
+
+        .splash-emblem {
+            width: 156px;
+            height: 156px;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 24px rgba(240, 185, 43, 0.35);
+            overflow: hidden;
+        }
+
+        .splash-emblem img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .splash-emblem-icon {
+            font-size: 68px;
+            line-height: 1;
+        }
+
+        .splash-emblem-label {
+            font-size: 12px;
+            color: var(--gold-light);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .loader-bar {
+            width: 75%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 14px auto;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--gold);
+            animation: loadProgress 1.2s forwards;
+        }
+
+        @keyframes loadProgress {
+            to { width: 100%; }
+        }
+
+        /* ================= 2. BỐ CỤC CHÍNH ================= */
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        .app-header {
+            background: linear-gradient(to bottom, var(--primary-red), var(--dark-red));
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(240, 185, 43, 0.3);
+            flex-shrink: 0;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .year-avatar-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold);
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .year-avatar-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-titles {
+            min-width: 0;
+        }
+
+        .header-titles h1 {
+            font-size: 16px;
+            color: var(--gold);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-titles p {
+            font-size: 11px;
+            color: var(--gold-light);
+            opacity: 0.9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-today {
+            background: var(--gold);
+            color: var(--dark-red);
+            border: none;
+            border-radius: 16px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+
+        .btn-today:active {
+            transform: scale(0.96);
+        }
+
+        /* ================= 3. NỘI DUNG CÁC TAB ================= */
+        .tab-view {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 10px 14px 20px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tab-view.active {
+            display: flex;
+        }
+
+        /* Tờ lịch Bloc ngày */
+        .bloc-card {
+            background: var(--bg-paper);
+            border-radius: 16px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            padding: 12px 14px;
+            color: var(--text-dark);
+            text-align: center;
+            position: relative;
+        }
+
+        .bloc-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .nav-day-btn {
+            background: #F4E6C3;
+            border: 1px solid #E0C684;
+            color: var(--dark-red);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-day-btn:active {
+            background: var(--gold);
+        }
+
+        .bloc-weekday {
+            color: var(--primary-red);
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bloc-solar-month {
+            font-size: 13px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .bloc-day-number {
+            font-size: 76px;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--primary-red);
+            margin: 6px 0;
+            font-family: "Times New Roman", Georgia, serif;
+        }
+
+        .bloc-day-number.sunday {
+            color: #D32F2F;
+        }
+
+        .bloc-lunar-pill {
+            background: #FFEBEB;
+            border: 1px solid #F5C2C2;
+            color: var(--primary-red);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13.5px;
+            margin-bottom: 8px;
+        }
+
+        .bloc-canchi-info {
+            font-size: 12.5px;
+            color: #444;
+            line-height: 1.45;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #D8C9A3;
+        }
+
+        .bloc-quote {
+            font-style: italic;
+            color: #3E3E3E;
+            font-size: 13px;
+            line-height: 1.45;
+            padding: 0 6px;
+        }
+
+        /* Khối Ghi chú từng ngày */
+        .note-card {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(240, 185, 43, 0.35);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .note-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .note-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .note-input {
+            flex: 1;
+            min-width: 0;
+            background: #FFF;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #222;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .btn-save-note {
+            background: var(--gold);
+            color: var(--dark-red);
+            border: none;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .saved-note-item {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            color: #FFF;
+            word-break: break-word;
+        }
+
+        .btn-del-note {
+            background: rgba(255, 82, 82, 0.2);
+            border: 1px solid #FF8A80;
+            color: #FFCDD2;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* ================= 4. LỊCH THÁNG ================= */
+        .month-card {
+            background: var(--bg-paper);
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            padding: 12px;
+            color: var(--text-dark);
+        }
+
+        .month-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 6px;
+        }
+
+        .month-controls h2 {
+            font-size: 16px;
+            color: var(--primary-red);
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .btn-month-step {
+            background: #F4E6C3;
+            border: 1px solid #DEC17A;
+            color: var(--dark-red);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 12.5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .weekdays-grid, .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .weekday-cell {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #666;
+            padding: 4px 0;
+        }
+
+        .weekday-cell.sun {
+            color: var(--primary-red);
+        }
+
+        .day-cell {
+            aspect-ratio: 1 / 1.12;
+            border-radius: 10px;
+            border: 1px solid #EFE5CC;
+            background: #FFF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .day-cell.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .day-cell.today {
+            border: 2px solid var(--primary-red);
+            background: #FFF3F3;
+        }
+
+        .day-cell.selected {
+            background: var(--primary-red);
+            border-color: var(--gold);
+        }
+
+        .day-cell .solar-num {
+            font-size: 15px;
+            font-weight: 800;
+            color: #222;
+            line-height: 1.1;
+        }
+
+        .day-cell.sun-day .solar-num {
+            color: var(--primary-red);
+        }
+
+        .day-cell .lunar-num {
+            font-size: 10px;
+            color: #777;
+            margin-top: 2px;
+        }
+
+        .day-cell .lunar-num.first-lunar {
+            color: var(--primary-red);
+            font-weight: 700;
+        }
+
+        .day-cell.selected .solar-num,
+        .day-cell.selected .lunar-num {
+            color: #FFF;
+        }
+
+        .note-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #E69A00;
+            position: absolute;
+            top: 4px;
+            right: 4px;
+        }
+
+        .day-cell.selected .note-dot {
+            background: var(--gold);
+        }
+
+        /* ================= 5. DANH SÁCH GHI CHÚ & CÀI ĐẶT ================= */
+        .panel-box {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(240, 185, 43, 0.3);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .panel-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .panel-box h3 {
+            font-size: 14px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .panel-box-header h3 {
+            margin-bottom: 0;
+        }
+
+        .backup-btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .all-notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .all-note-row {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            gap: 10px;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .btn-action-small {
+            background: var(--gold);
+            color: var(--dark-red);
+            border: none;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .btn-action-small:active {
+            transform: scale(0.96);
+        }
+
+        /* ================= 6. KHU VỰC QUẢNG CÁO ADMOB (GIAO DIỆN CHỜ) ================= */
+        #admob-banner-slot {
+            min-height: 52px;
+            background: #4E0508;
+            border-top: 1px solid rgba(240, 185, 43, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            flex-shrink: 0;
+        }
+
+        .admob-placeholder {
+            width: 100%;
+            max-width: 360px;
+            height: 44px;
+            border: 1px dashed rgba(255, 244, 208, 0.35);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: rgba(255, 244, 208, 0.65);
+            letter-spacing: 0.4px;
+            text-align: center;
+            padding: 0 6px;
+        }
+
+        /* ================= 7. THANH ĐIỀU HƯỚNG DƯỚI ================= */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: #3D0305;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 6px 0;
+            flex-shrink: 0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+            color: #E8A5A8;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            font-weight: 800;
+        }
+
+        .nav-tab .icon {
+            font-size: 19px;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MÀN HÌNH CHÀO (GIAO DIỆN KHỞI ĐỘNG OFFLINE) -->
+    <div id="splash-screen">
+        <div>
+            <div class="splash-title">LỊCH ÂM LỊCH DƯƠNG</div>
+            <div class="splash-subtitle" id="splash-theme-label">CHỦ ĐỀ XUÂN ĐINH MÙI 2027</div>
+        </div>
+        <div class="splash-emblem" id="splash-emblem-box">
+            <span class="splash-emblem-icon">🐐</span>
+            <span class="splash-emblem-label">Đinh Mùi</span>
+        </div>
+        <div style="width: 100%;">
+            <div style="font-size: 12.5px; color: var(--gold-light);">Đang đồng bộ lịch thiết bị...</div>
+            <div class="loader-bar"><div class="loader-progress"></div></div>
+        </div>
+    </div>
+
+    <!-- GIAO DIỆN CHÍNH -->
+    <div id="app-container">
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="year-avatar-badge" id="header-year-avatar">🐐</div>
+                <div class="header-titles">
+                    <h1>LỊCH ÂM LỊCH DƯƠNG</h1>
+                    <p id="header-theme-sub">Chủ đề: Xuân Đinh Mùi 2027</p>
+                </div>
+            </div>
+            <button class="btn-today" onclick="goToToday()">Hôm nay</button>
+        </header>
+
+        <!-- TAB 1: XEM NGÀY (LỊCH BLOC + GHI CHÚ NGÀY) -->
+        <main id="view-day" class="tab-view active">
+            <div class="bloc-card">
+                <div class="bloc-nav-row">
+                    <button class="nav-day-btn" onclick="shiftDay(-1)" aria-label="Ngày trước">‹</button>
+                    <div>
+                        <div class="bloc-weekday" id="ui-weekday">THỨ NĂM</div>
+                        <div class="bloc-solar-month" id="ui-solar-month">Tháng 11 năm 2026</div>
+                    </div>
+                    <button class="nav-day-btn" onclick="shiftDay(1)" aria-label="Ngày sau">›</button>
+                </div>
+
+                <div class="bloc-day-number" id="ui-solar-day">26</div>
+
+                <div class="bloc-lunar-pill" id="ui-lunar-main">
+                    Âm lịch: Ngày 18 tháng 10
+                </div>
+
+                <div class="bloc-canchi-info" id="ui-lunar-canchi">
+                    Năm Bính Ngọ • Tháng Kỷ Hợi • Ngày Giáp Tý
+                </div>
+
+                <div class="bloc-quote" id="ui-daily-quote">
+                    "Ăn quả nhớ kẻ trồng cây, uống nước nhớ nguồn."
+                </div>
+            </div>
+
+            <!-- Ghi chú riêng cho ngày đang chọn -->
+            <div class="note-card">
+                <div class="note-card-header">
+                    <span id="note-date-label">📝 Ghi chú ngày 26/11/2026</span>
+                    <span id="note-status-badge" style="font-weight: 600;">Trống</span>
+                </div>
+                <div class="note-input-group">
+                    <input type="text" id="note-input" class="note-input" placeholder="Nhập ghi chú cho ngày này...">
+                    <button class="btn-save-note" onclick="saveCurrentNote()">Lưu</button>
+                </div>
+                <div class="saved-note-item" id="saved-note-box">
+                    <span id="saved-note-text"></span>
+                    <button class="btn-del-note" onclick="deleteCurrentNote()">Xóa</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 2: LỊCH THÁNG -->
+        <section id="view-month" class="tab-view">
+            <div class="month-card">
+                <div class="month-controls">
+                    <button class="btn-month-step" onclick="shiftMonth(-1)">‹ Tháng trước</button>
+                    <h2 id="ui-month-title">Tháng 11 / 2026</h2>
+                    <button class="btn-month-step" onclick="shiftMonth(1)">Tháng sau ›</button>
+                </div>
+                <div class="weekdays-grid">
+                    <div class="weekday-cell">T2</div>
+                    <div class="weekday-cell">T3</div>
+                    <div class="weekday-cell">T4</div>
+                    <div class="weekday-cell">T5</div>
+                    <div class="weekday-cell">T6</div>
+                    <div class="weekday-cell">T7</div>
+                    <div class="weekday-cell sun">

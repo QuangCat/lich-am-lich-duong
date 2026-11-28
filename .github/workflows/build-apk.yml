@@ -35,8 +35,8 @@ jobs:
       - name: Generate Android icons
         run: |
           mkdir -p assets
-          if [ -f "icon.png" ] && [ ! -f "assets/icon-only.png" ]; then
-            cp icon.png assets/icon-only.png
+          if [ -f "icon.png" ]; then
+            cp -f icon.png assets/icon.png
           fi
           npx capacitor-assets generate --android
 

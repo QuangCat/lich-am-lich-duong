@@ -53,7 +53,7 @@
       background: var(--bg-page);
       color: var(--ink-main);
       min-height: 100vh;
-      padding-bottom: 120px;
+      padding-bottom: 76px;
     }
 
     .topbar {
@@ -445,7 +445,7 @@
         </div>
       </div>
 
-      <div class="ad-slot">Đang chạy thử nghiệm Banner AdMob (Test ID)</div>
+      <div class="ad-slot">Khu vực hiển thị quảng cáo (sẵn sàng tích hợp AdMob)</div>
     </section>
 
     <!-- TAB 2: LỊCH THÁNG -->
@@ -541,6 +541,7 @@
     const CAN = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
     const CHI = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
 
+    // Bảng mốc mùng 1 Tết Âm lịch (Dương lịch) cho các năm lân cận
     const TET_DATES = {
       2024: [2024, 2, 10],
       2025: [2025, 1, 29],
@@ -551,14 +552,6 @@
 
     function pad2(n) {
       return String(n).padStart(2, "0");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     function formatDateKey(date) {
@@ -580,13 +573,14 @@
     }
 
     function getDayCanChi(date) {
-      const base = new Date(2000, 0, 1);
+      const base = new Date(2000, 0, 1); // Mậu Ngọ
       const diff = daysBetweenUTC(date, base);
-      const canIdx = ((4 + diff) % 10 + 10) % 10;
-      const chiIdx = ((6 + diff) % 12 + 12) % 12;
+      const canIdx = ((8 + diff) % 10 + 10) % 10;
+      const chiIdx = ((10 + diff) % 12 + 12) % 12;
       return `${CAN[canIdx]} ${CHI[chiIdx]}`;
     }
 
+    // Ước lượng ngày tháng Âm lịch chuẩn theo mốc Tết gần nhất để hiển thị ổn định offline
     function getApproximateLunar(date) {
       let y = date.getFullYear();
       let tetArr = TET_DATES[y] || [y, 2, 1];
@@ -683,7 +677,7 @@
       document.getElementById("monthNavLabel").textContent = `Tháng ${month + 1} / ${year}`;
 
       const firstDay = new Date(year, month, 1);
-      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const startWeekday = (firstDay.getDay() + 6) % 7; // Thứ 2 = 0
       const startDate = new Date(year, month, 1 - startWeekday);
 
       const todayKey = formatDateKey(new Date());
@@ -721,9 +715,15 @@
       }
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
     function renderNotesList() {
       const keys = Object.keys(notes)
-        .filter((k) => notes[k] && String(notes[k]).trim() !== "")
+        .filter((k) => notes[k] && notes[k].trim() !== "")
         .sort()
         .reverse();
 
@@ -877,6 +877,10 @@
         const AdMob = window.Capacitor?.Plugins?.AdMob;
         if (!AdMob) return;
         await AdMob.initialize({ initializeForTesting: true });
+        AdMob.addListener('bannerAdSizeChanged', (size) => {
+          document.querySelector('.bottom-nav').style.bottom = size.height + 'px';
+          document.body.style.paddingBottom = (76 + size.height) + 'px';
+        });
         await AdMob.showBanner({
           adId: 'ca-app-pub-3940256099942544/6300978111',
           adSize: 'ADAPTIVE_BANNER',

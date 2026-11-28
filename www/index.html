@@ -1,18 +1,893 @@
-<script>
-  document.addEventListener('DOMContentLoaded', async () => {
-    try {
-      const AdMob = window.Capacitor?.Plugins?.AdMob;
-      if (!AdMob) return;
-      await AdMob.initialize({ initializeForTesting: true });
-      await AdMob.showBanner({
-        adId: 'ca-app-pub-3940256099942544/6300978111',
-        adSize: 'ADAPTIVE_BANNER',
-        position: 'BOTTOM_CENTER',
-        margin: 0,
-        isTesting: true
-      });
-    } catch (e) {
-      console.log('AdMob test:', e);
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lịch Xưa</title>
+  <style>
+    :root {
+      --bg-page: #f5efe3;
+      --bg-card: #fffdf8;
+      --bg-soft: #f9f3e7;
+      --ink-main: #231b15;
+      --ink-sub: #6b5b4e;
+      --accent: #b81d24;
+      --accent-dark: #7d1016;
+      --gold: #c88a1e;
+      --border: #e4d6be;
+      --note-dot: #d99b16;
     }
-  });
-</script>
+
+    body.theme-2027 {
+      --bg-page: #f7ece8;
+      --bg-card: #fffdfb;
+      --bg-soft: #fdf2ee;
+      --ink-main: #241715;
+      --ink-sub: #6e524c;
+      --accent: #a6151c;
+      --accent-dark: #68090e;
+      --gold: #d4961d;
+      --border: #e7cfc8;
+    }
+
+    body.theme-jade {
+      --bg-page: #edf3ef;
+      --bg-card: #fcfffd;
+      --bg-soft: #f2f8f4;
+      --ink-main: #15231c;
+      --ink-sub: #4b6356;
+      --accent: #1c6b48;
+      --accent-dark: #10452d;
+      --gold: #b68928;
+      --border: #c9ddd1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink-main);
+      min-height: 100vh;
+      padding-bottom: 120px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      color: var(--accent-dark);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn.secondary {
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(35, 27, 21, 0.05);
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .nav-label {
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .bloc-header {
+      text-align: center;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+    }
+
+    .weekday {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .solar-day {
+      font-size: 56px;
+      line-height: 1.05;
+      font-weight: 900;
+      color: var(--accent-dark);
+      margin: 4px 0;
+    }
+
+    .solar-meta {
+      font-size: 14px;
+      color: var(--ink-sub);
+      font-weight: 600;
+    }
+
+    .lunar-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .lunar-main {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .canchi-row {
+      font-size: 13px;
+      color: var(--ink-sub);
+      margin-top: 4px;
+    }
+
+    .quote-box {
+      margin-top: 10px;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-main);
+      background: #fff9ec;
+      border-left: 3px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .note-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1b6b3a;
+      background: #e6f6ec;
+      padding: 3px 8px;
+      border-radius: 999px;
+      min-height: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-main);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+
+    .weekdays-grid,
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .weekdays-grid div {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      padding: 6px 0;
+    }
+
+    .day-cell {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 54px;
+      padding: 5px 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .day-cell.muted {
+      opacity: 0.38;
+    }
+
+    .day-cell.today {
+      border: 2px solid var(--accent);
+      background: #fff4f4;
+    }
+
+    .day-cell.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+    }
+
+    .day-cell.selected .day-lunar {
+      color: #ffe8a3;
+    }
+
+    .day-solar {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .day-lunar {
+      font-size: 10px;
+      color: var(--ink-sub);
+    }
+
+    .note-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--note-dot);
+      position: absolute;
+      top: 5px;
+      right: 5px;
+    }
+
+    .note-item {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .note-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .note-item-body {
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      color: var(--ink-main);
+    }
+
+    .ad-slot {
+      margin-top: 10px;
+      border: 1px dashed var(--border);
+      background: var(--bg-soft);
+      color: var(--ink-sub);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-dark);
+      background: var(--bg-soft);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand-title">Lịch Xưa</div>
+      <div class="brand-sub" id="headerSubtitle">Lịch Vạn Niên &amp; Ghi Chú</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnToday" type="button">Hôm nay</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: LỊCH NGÀY -->
+    <section class="view active" id="view-day">
+      <div class="card">
+        <div class="nav-row">
+          <button class="btn secondary" id="prevDayBtn" type="button">◀ Hôm qua</button>
+          <div class="nav-label" id="dayNavLabel"></div>
+          <button class="btn secondary" id="nextDayBtn" type="button">Ngày mai ▶</button>
+        </div>
+
+        <div class="bloc-header">
+          <div class="weekday" id="blocWeekday"></div>
+          <div class="solar-day" id="blocSolarDay"></div>
+          <div class="solar-meta" id="blocSolarMeta"></div>
+        </div>
+
+        <div class="lunar-box">
+          <div class="lunar-main" id="blocLunarDate"></div>
+          <div class="canchi-row" id="blocCanChi"></div>
+        </div>
+
+        <div class="quote-box" id="blocQuote"></div>
+      </div>
+
+      <div class="card">
+        <div class="note-title">
+          <span id="noteEditorHeading">Ghi chú ngày</span>
+          <span class="status-badge" id="saveStatus"></span>
+        </div>
+        <textarea id="noteInput" placeholder="Nhập ghi chú cho ngày này..."></textarea>
+        <div class="note-actions">
+          <button class="btn secondary" id="deleteNoteBtn" type="button">Xóa</button>
+          <button class="btn primary" id="saveNoteBtn" type="button">Lưu ghi chú</button>
+        </div>
+      </div>
+
+      <div class="ad-slot">Đang chạy thử nghiệm Banner AdMob (Test ID)</div>
+    </section>
+
+    <!-- TAB 2: LỊCH THÁNG -->
+    <section class="view" id="view-month">
+      <div class="card">
+        <div class="nav-row">
+          <button class="btn secondary" id="prevMonthBtn" type="button">◀ Tháng trước</button>
+          <div class="nav-label" id="monthNavLabel"></div>
+          <button class="btn secondary" id="nextMonthBtn" type="button">Tháng sau ▶</button>
+        </div>
+
+        <div class="weekdays-grid">
+          <div>T2</div>
+          <div>T3</div>
+          <div>T4</div>
+          <div>T5</div>
+          <div>T6</div>
+          <div>T7</div>
+          <div>CN</div>
+        </div>
+        <div class="days-grid" id="monthGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DANH SÁCH GHI CHÚ -->
+    <section class="view" id="view-notes">
+      <div class="card">
+        <div class="note-title">
+          <span>Tất cả ghi chú đã lưu</span>
+          <span id="notesCountLabel">0 mục</span>
+        </div>
+        <div id="notesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CÀI ĐẶT -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="field-group">
+          <label class="field-label" for="themeSelect">Chủ đề giao diện</label>
+          <select id="themeSelect">
+            <option value="default">Lịch Xưa Cổ Điển (Vàng Kem - Đỏ Son)</option>
+            <option value="2027">Tết Đinh Mùi 2027 (Đỏ Gấm - Vàng Kim)</option>
+            <option value="jade">Ngọc Bích Thanh Tịnh (Xanh Ngọc)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Sao lưu &amp; khôi phục dữ liệu ghi chú (JSON)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn primary" id="exportJsonBtn" type="button">Xuất JSON</button>
+            <button class="btn secondary" id="importJsonBtn" type="button">Nhập JSON</button>
+            <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="ad-slot" style="margin-top:14px;">
+          Ứng dụng: <strong>Lịch Xưa</strong> • Mã gói: <code>com.quangcat.lichamlichduong</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="tab-btn active" data-tab="day" type="button">Lịch Ngày</button>
+    <button class="tab-btn" data-tab="month" type="button">Lịch Tháng</button>
+    <button class="tab-btn" data-tab="notes" type="button">Ghi Chú</button>
+    <button class="tab-btn" data-tab="settings" type="button">Cài Đặt</button>
+  </nav>
+
+  <script>
+    const STORAGE_NOTES_KEY = "lich_xua_notes_v1";
+    const STORAGE_SETTINGS_KEY = "lich_xua_settings_v1";
+
+    const WEEKDAYS = [
+      "Chủ Nhật",
+      "Thứ Hai",
+      "Thứ Ba",
+      "Thứ Tư",
+      "Thứ Năm",
+      "Thứ Sáu",
+      "Thứ Bảy"
+    ];
+
+    const QUOTES = [
+      "Giữ tâm an nhiên, bước chân vững vàng trong từng ngày mới.",
+      "Một lời nói hiền hòa mở ra nhiều cánh cửa tốt đẹp.",
+      "Kiên nhẫn tích lũy từng việc nhỏ, thành quả lớn sẽ tự đến.",
+      "Sống chậm lại một nhịp để thấy trọn vẹn niềm vui giản dị.",
+      "Chữ tín là vốn quý, chân thành là đường dài."
+    ];
+
+    const CAN = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
+    const CHI = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+
+    const TET_DATES = {
+      2024: [2024, 2, 10],
+      2025: [2025, 1, 29],
+      2026: [2026, 2, 17],
+      2027: [2027, 2, 6],
+      2028: [2028, 1, 26]
+    };
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDateKey(date) {
+      return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+    }
+
+    function formatDateVN(date) {
+      return `${pad2(date.getDate())}/${pad2(date.getMonth() + 1)}/${date.getFullYear()}`;
+    }
+
+    function daysBetweenUTC(a, b) {
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((utcA - utcB) / 86400000);
+    }
+
+    function getYearCanChi(year) {
+      return `${CAN[year % 10]} ${CHI[year % 12]}`;
+    }
+
+    function getDayCanChi(date) {
+      const base = new Date(2000, 0, 1);
+      const diff = daysBetweenUTC(date, base);
+      const canIdx = ((4 + diff) % 10 + 10) % 10;
+      const chiIdx = ((6 + diff) % 12 + 12) % 12;
+      return `${CAN[canIdx]} ${CHI[chiIdx]}`;
+    }
+
+    function getApproximateLunar(date) {
+      let y = date.getFullYear();
+      let tetArr = TET_DATES[y] || [y, 2, 1];
+      let tetDate = new Date(tetArr[0], tetArr[1] - 1, tetArr[2]);
+
+      if (date < tetDate) {
+        y -= 1;
+        tetArr = TET_DATES[y] || [y, 2, 1];
+        tetDate = new Date(tetArr[0], tetArr[1] - 1, tetArr[2]);
+      }
+
+      const diffDays = daysBetweenUTC(date, tetDate);
+      const cycleLen = 29.53;
+      const lunarMonth = Math.min(12, Math.floor(diffDays / cycleLen) + 1);
+      const lunarDay = Math.max(1, Math.min(30, Math.floor(diffDays % cycleLen) + 1));
+
+      return {
+        day: lunarDay,
+        month: lunarMonth,
+        year: y,
+        yearCanChi: getYearCanChi(y),
+        dayCanChi: getDayCanChi(date)
+      };
+    }
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_NOTES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(notes));
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        return raw ? JSON.parse(raw) : { theme: "default" };
+      } catch (e) {
+        return { theme: "default" };
+      }
+    }
+
+    function saveSettings(settings) {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    let notes = loadNotes();
+    let settings = loadSettings();
+    let selectedDate = new Date();
+    let monthCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+
+    function applyTheme() {
+      document.body.classList.remove("theme-2027", "theme-jade");
+      if (settings.theme === "2027") document.body.classList.add("theme-2027");
+      if (settings.theme === "jade") document.body.classList.add("theme-jade");
+      document.getElementById("themeSelect").value = settings.theme || "default";
+    }
+
+    function setStatus(text) {
+      const el = document.getElementById("saveStatus");
+      el.textContent = text || "";
+    }
+
+    function renderDayView() {
+      const key = formatDateKey(selectedDate);
+      const lunar = getApproximateLunar(selectedDate);
+      const quoteIndex = Math.abs(daysBetweenUTC(selectedDate, new Date(2026, 0, 1))) % QUOTES.length;
+
+      document.getElementById("dayNavLabel").textContent = formatDateVN(selectedDate);
+      document.getElementById("blocWeekday").textContent = WEEKDAYS[selectedDate.getDay()];
+      document.getElementById("blocSolarDay").textContent = pad2(selectedDate.getDate());
+      document.getElementById("blocSolarMeta").textContent =
+        `Tháng ${selectedDate.getMonth() + 1} năm ${selectedDate.getFullYear()}`;
+
+      document.getElementById("blocLunarDate").textContent =
+        `Âm lịch: Ngày ${lunar.day} tháng ${lunar.month} năm ${lunar.yearCanChi}`;
+      document.getElementById("blocCanChi").textContent =
+        `Ngày ${lunar.dayCanChi} • Năm Dương ${selectedDate.getFullYear()}`;
+      document.getElementById("blocQuote").textContent = `“${QUOTES[quoteIndex]}”`;
+
+      document.getElementById("noteEditorHeading").textContent = `Ghi chú ngày ${formatDateVN(selectedDate)}`;
+      document.getElementById("noteInput").value = notes[key] || "";
+      setStatus(notes[key] ? "Đã lưu" : "");
+    }
+
+    function renderMonthView() {
+      const year = monthCursor.getFullYear();
+      const month = monthCursor.getMonth();
+      document.getElementById("monthNavLabel").textContent = `Tháng ${month + 1} / ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const startDate = new Date(year, month, 1 - startWeekday);
+
+      const todayKey = formatDateKey(new Date());
+      const selectedKey = formatDateKey(selectedDate);
+      const grid = document.getElementById("monthGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < 42; i++) {
+        const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const key = formatDateKey(cellDate);
+        const lunar = getApproximateLunar(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === month;
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day-cell";
+        if (!isCurrentMonth) cell.classList.add("muted");
+        if (key === todayKey) cell.classList.add("today");
+        if (key === selectedKey) cell.classList.add("selected");
+
+        const lunarLabel = lunar.day === 1 ? `${lunar.day}/${lunar.month} Âm` : `${lunar.day}`;
+        cell.innerHTML = `
+          ${notes[key] ? '<span class="note-dot"></span>' : ""}
+          <span class="day-solar">${cellDate.getDate()}</span>
+          <span class="day-lunar">${lunarLabel}</span>
+        `;
+
+        cell.addEventListener("click", () => {
+          selectedDate = cellDate;
+          monthCursor = new Date(cellDate.getFullYear(), cellDate.getMonth(), 1);
+          switchTab("day");
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderNotesList() {
+      const keys = Object.keys(notes)
+        .filter((k) => notes[k] && String(notes[k]).trim() !== "")
+        .sort()
+        .reverse();
+
+      document.getElementById("notesCountLabel").textContent = `${keys.length} mục`;
+      const container = document.getElementById("notesList");
+      container.innerHTML = "";
+
+      if (keys.length === 0) {
+        container.innerHTML = '<div style="color:var(--ink-sub); font-size:14px;">Chưa có ghi chú nào được lưu.</div>';
+        return;
+      }
+
+      keys.forEach((key) => {
+        const parts = key.split("-");
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const item = document.createElement("div");
+        item.className = "note-item";
+        item.innerHTML = `
+          <div class="note-item-head">
+            <span>${formatDateVN(d)} (${WEEKDAYS[d.getDay()]})</span>
+            <span>Mở ngày ▶</span>
+          </div>
+          <div class="note-item-body">${escapeHtml(notes[key])}</div>
+        `;
+        item.addEventListener("click", () => {
+          selectedDate = d;
+          monthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+          switchTab("day");
+        });
+        container.appendChild(item);
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+
+      const targetView = document.getElementById(`view-${tabName}`);
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (targetView) targetView.classList.add("active");
+      if (targetBtn) targetBtn.classList.add("active");
+
+      if (tabName === "day") renderDayView();
+      if (tabName === "month") renderMonthView();
+      if (tabName === "notes") renderNotesList();
+      if (tabName === "settings") applyTheme();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      selectedDate = new Date();
+      monthCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+      switchTab("day");
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() - 1);
+      renderDayView();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + 1);
+      renderDayView();
+    });
+
+    document.getElementById("saveNoteBtn").addEventListener("click", () => {
+      const key = formatDateKey(selectedDate);
+      const val = document.getElementById("noteInput").value.trim();
+      if (val) {
+        notes[key] = val;
+        setStatus("Đã lưu");
+      } else {
+        delete notes[key];
+        setStatus("Đã xóa");
+      }
+      saveNotes(notes);
+    });
+
+    document.getElementById("deleteNoteBtn").addEventListener("click", () => {
+      const key = formatDateKey(selectedDate);
+      delete notes[key];
+      saveNotes(notes);
+      document.getElementById("noteInput").value = "";
+      setStatus("Đã xóa");
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1);
+      renderMonthView();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1);
+      renderMonthView();
+    });
+
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      settings.theme = e.target.value;
+      saveSettings(settings);
+      applyTheme();
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ app: "Lịch Xưa", notes }, null, 2)], {
+        type: "application/json"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lich-xua-notes-${formatDateKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Đã xuất JSON");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const importedNotes = parsed.notes && typeof parsed.notes === "object" ? parsed.notes : parsed;
+          notes = { ...notes, ...importedNotes };
+          saveNotes(notes);
+          renderDayView();
+          renderNotesList();
+          alert("Đã nhập ghi chú thành công!");
+        } catch (err) {
+          alert("File JSON không hợp lệ.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    applyTheme();
+    renderDayView();
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const AdMob = window.Capacitor?.Plugins?.AdMob;
+        if (!AdMob) return;
+        await AdMob.initialize({ initializeForTesting: true });
+        await AdMob.showBanner({
+          adId: 'ca-app-pub-3940256099942544/6300978111',
+          adSize: 'ADAPTIVE_BANNER',
+          position: 'BOTTOM_CENTER',
+          margin: 0,
+          isTesting: true
+        });
+      } catch (e) {
+        console.log('AdMob test:', e);
+      }
+    });
+  </script>
+</body>
+</html>

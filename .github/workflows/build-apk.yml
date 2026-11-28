@@ -30,15 +30,15 @@ jobs:
       - name: Add Android platform and sync
         run: |
           npx cap add android
-          npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Configure Test AdMob App ID
+      - name: Generate Android icons
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
-            sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>|' "$MANIFEST"
+          mkdir -p assets
+          if [ -f "icon.png" ] && [ ! -f "assets/icon-only.png" ]; then
+            cp icon.png assets/icon-only.png
           fi
+          npx capacitor-assets generate --android
 
       - name: Build Debug APK
         run: |
